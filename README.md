@@ -73,15 +73,15 @@ Cards, event types and cropped photos live in the app's private storage. No acco
 <details>
 <summary>View more screenshots</summary>
 
-![Screenshot](screenshots/candlr-dashboard-dark.webp)
+<img src="screenshots/candlr-dashboard-dark.webp" alt="Dashboard dark" width="300">
 
-![Screenshot](screenshots/candlr-events-light.webp) ![Screenshot](screenshots/candlr-events-dark.webp)
+<img src="screenshots/candlr-events-light.webp" alt="Events light" width="300"> <img src="screenshots/candlr-events-dark.webp" alt="Events dark" width="300">
 
-![Screenshot](screenshots/candlr-card-light.webp) ![Screenshot](screenshots/candlr-card-dark.webp)
+<img src="screenshots/candlr-card-light.webp" alt="Card light" width="300"> <img src="screenshots/candlr-card-dark.webp" alt="Card dark" width="300">
 
-![Screenshot](screenshots/candlr-calendar-light.webp) ![Screenshot](screenshots/candlr-calendar-dark.webp)
+<img src="screenshots/candlr-calendar-light.webp" alt="Calendar light" width="300"> <img src="screenshots/candlr-calendar-dark.webp" alt="Calendar dark" width="300">
 
-![Screenshot](screenshots/candlr-welcome-light.webp) ![Screenshot](screenshots/candlr-welcome-dark.webp)
+<img src="screenshots/candlr-welcome-light.webp" alt="Welcome light" width="300"> <img src="screenshots/candlr-welcome-dark.webp" alt="Welcome dark" width="300">
 
 </details>
 

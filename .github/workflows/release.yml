@@ -1,0 +1,63 @@
+name: Release
+
+# Builds a signed APK and attaches it to a GitHub Release when a version tag is pushed,
+# e.g. `git tag v1.0.1 && git push origin v1.0.1`.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The runner image already has the Android SDK; add the parts the app compiles against.
+      - name: Install the Android SDK parts the app compiles against
+        run: |
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null || true
+          "$sdkmanager" "platforms;android-37.0" "platforms;android-37.1" "build-tools;37.0.0"
+
+      - name: Check the tag matches the app's version
+        run: |
+          name=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          if [ "v$name" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match versionName $name in app/build.gradle.kts" >&2
+            exit 1
+          fi
+
+      - name: Decode the signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "Secret RELEASE_KEYSTORE_BASE64 is not set" >&2; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+
+      - name: Test and build
+        env:
+          CANDLR_KEYSTORE: ${{ runner.temp }}/release.jks
+          CANDLR_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          CANDLR_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          CANDLR_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon :core:test :app:assembleRelease
+
+      - name: Name the APK and verify its signature
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/Candlr-$GITHUB_REF_NAME.apk"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "dist/Candlr-$GITHUB_REF_NAME.apk"
+          (cd dist && sha256sum "Candlr-$GITHUB_REF_NAME.apk" > "Candlr-$GITHUB_REF_NAME.apk.sha256")
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes
